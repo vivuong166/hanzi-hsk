@@ -1,0 +1,111 @@
+/* Dark surfaces for the Japanese learning space. */
+.jp-app.dark {
+  --jp-ink: #edf5ef;
+  --jp-muted: #b6c8bb;
+  --jp-accent: #8bc7a5;
+  --jp-border: #3b5145;
+  color-scheme: dark;
+  background: #111d18;
+  color: var(--jp-ink);
+}
+
+.jp-app.dark .jp-sidebar,
+.jp-app.dark .jp-mobile-nav,
+.jp-app.dark .jp-topbar { background: #192820; border-color: var(--jp-border); }
+.jp-app.dark .jp-brand,
+.jp-app.dark .jp-section-heading h2,
+.jp-app.dark .jp-panel h2,
+.jp-app.dark .jp-note-panel h3,
+.jp-app.dark .jp-grammar-card h2,
+.jp-app.dark .jp-quiz h2 { color: var(--jp-ink); }
+.jp-app.dark .jp-sidebar nav button,
+.jp-app.dark .jp-mobile-nav button,
+.jp-app.dark .jp-topbar,
+.jp-app.dark .jp-brand small,
+.jp-app.dark .jp-side-label,
+.jp-app.dark .jp-language-select,
+.jp-app.dark .jp-level-select { color: #bacbbf; }
+.jp-app.dark .jp-sidebar nav button:hover,
+.jp-app.dark .jp-mobile-nav button:hover { background: #253b2e; color: #f0faf3; }
+.jp-app.dark .jp-sidebar nav button.active,
+.jp-app.dark .jp-mobile-nav button.active { background: #2d4c3a; color: #c5ecd1; }
+.jp-app.dark .jp-side-tip { background: #263a2e; color: #d4e9d9; }
+.jp-app.dark .jp-side-tip p { color: #b4c9b9; }
+.jp-app.dark .jp-top-divider { color: #81988a; }
+.jp-app.dark .jp-language-select select,
+.jp-app.dark .jp-level-select select { background-color: #25392e; border-color: #526c5b; color: #edf5ef; }
+.jp-app.dark .jp-language-select select { background-image: linear-gradient(45deg,transparent 50%,#c2d8c8 50%),linear-gradient(135deg,#c2d8c8 50%,transparent 50%); }
+
+.jp-app.dark .jp-hero { background: #263d2f; }
+.jp-app.dark .jp-hero h1,
+.jp-app.dark .jp-page-heading h1 { color: #f0f7f2; }
+.jp-app.dark .jp-hero h1 em { color: #a6d9b7; }
+.jp-app.dark .jp-hero p:not(.jp-eyebrow),
+.jp-app.dark .jp-page-heading p:not(.jp-eyebrow),
+.jp-app.dark .jp-art-note { color: #c0d2c4; }
+.jp-app.dark .jp-eyebrow { color: #a9d7b7; }
+.jp-app.dark .jp-sun { background: #98694f; opacity: .55; }
+.jp-app.dark .jp-character { color: #a4d2af; }
+.jp-app.dark .jp-primary { color: #fff; background: #397c59; border-color: #4d9670; }
+.jp-app.dark .jp-primary:hover { background: #478f68; }
+.jp-app.dark .jp-stats button,
+.jp-app.dark .jp-panel,
+.jp-app.dark .jp-word-list,
+.jp-app.dark .jp-grammar-card,
+.jp-app.dark .jp-flashcard,
+.jp-app.dark .jp-quiz { background: #1c2d23; border-color: var(--jp-border); color: var(--jp-ink); }
+.jp-app.dark .jp-note-panel { background: #342d26; }
+.jp-app.dark .jp-note-panel > span { color: #efc0a1; }
+.jp-app.dark .jp-stat-icon.mint { background: #294d38; color: #b7e4c5; }
+.jp-app.dark .jp-stat-icon.peach { background: #55382b; color: #f1c5a9; }
+.jp-app.dark .jp-stat-icon.lilac { background: #443752; color: #dec8ef; }
+.jp-app.dark .jp-stat-icon.blue { background: #293f4a; color: #b7dbe9; }
+.jp-app.dark .jp-stats b,
+.jp-app.dark .jp-footer a { color: #a3dfb7; }
+.jp-app.dark .jp-stats small,
+.jp-app.dark .jp-section-heading > span,
+.jp-app.dark .jp-panel p:not(.jp-eyebrow),
+.jp-app.dark .jp-panel small,
+.jp-app.dark .jp-data-caption,
+.jp-app.dark .jp-footer { color: #b9cbbd; }
+.jp-app.dark .jp-progress-track { background: #354b3d; }
+.jp-app.dark .jp-progress-track span { background: #8dcc9f; }
+.jp-app.dark .jp-count,
+.jp-app.dark .jp-tag { background: #304d39; color: #cfecd7; }
+
+.jp-app.dark .jp-search,
+.jp-app.dark .jp-filter,
+.jp-app.dark .jp-load-more,
+.jp-app.dark .jp-ratings button { background: #22362a; border-color: #4a6352; color: #e1eee4; }
+.jp-app.dark .jp-search input { color: #f0f7f2; }
+.jp-app.dark .jp-search input::placeholder { color: #b2c3b6; }
+.jp-app.dark .jp-filter.active { background: #345943; border-color: #91c9a3; color: #ecfff2; }
+.jp-app.dark .jp-word-row { border-color: #3b5145; }
+.jp-app.dark .jp-word-main span,
+.jp-app.dark .jp-word-detail small,
+.jp-app.dark .jp-reading,
+.jp-app.dark .jp-grammar-card > p,
+.jp-app.dark .jp-example span,
+.jp-app.dark .jp-flashcard small,
+.jp-app.dark .jp-rating-label,
+.jp-app.dark .jp-study-label,
+.jp-app.dark .jp-ratings button small,
+.jp-app.dark .jp-quiz-meta { color: #b7cabc; }
+.jp-app.dark .jp-word-detail p,
+.jp-app.dark .jp-flashcard p,
+.jp-app.dark .jp-grammar-card > strong,
+.jp-app.dark .jp-done.done,
+.jp-app.dark .jp-study-actions button { color: #b8e6c6; }
+.jp-app.dark .jp-word-actions button { background: #2b4233; color: #c4d8c9; }
+.jp-app.dark .jp-word-actions button.saved { background: #55402d; color: #ffd19c; }
+.jp-app.dark .jp-done { color: #bccfc1; }
+.jp-app.dark .jp-example { background: #263c2e; border-color: #81bb95; }
+.jp-app.dark .jp-example small { color: #b7cabc; }
+.jp-app.dark .jp-options button { background: #263a2e; border-color: #4c6554; color: #e2eee5; }
+.jp-app.dark .jp-options button span { border-color: #708a77; color: #d3e4d7; }
+.jp-app.dark .jp-options button.correct { background: #294e37; border-color: #83ce9b; color: #e2ffeb; }
+.jp-app.dark .jp-options button.incorrect { background: #57342f; border-color: #e0a293; color: #ffe8e2; }
+.jp-app.dark .jp-answer p { color: #c4e5ce; }
+.jp-app.dark .jp-empty { color: #c0d2c4; }
+.jp-app.dark .jp-empty h2 { color: #f0f7f2; }
+.jp-app.dark .jp-footer { border-color: var(--jp-border); }

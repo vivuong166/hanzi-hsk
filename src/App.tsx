@@ -1,7 +1,11 @@
 import { CSSProperties, FormEvent, KeyboardEvent, PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react'
 import { exercises, grammar, Vocabulary, vocabulary, type Exercise } from './data'
+import JapaneseApp from './japanese/JapaneseApp'
+import AppearanceMenu, { type Appearance } from './AppearanceMenu'
+import StudyControls from './StudyControls'
 
 type View = 'overview' | 'vocabulary' | 'grammar' | 'exercises' | 'review' | 'typing' | 'exam' | 'analytics' | 'notebook' | 'notebooks' | 'settings' | 'admin'
+type StudyLanguage = 'zh' | 'ja'
 type Rating = 'again' | 'hard' | 'good' | 'easy'
 type DeckLevel = 1 | 2 | 3 | 4
 type Review = { dueAt: number; intervalHours: number; repetitions: number; lapses: number; lastRating: Rating; lastReviewedAt: number }
@@ -11,7 +15,7 @@ type Activity = Record<string, { cards: number; exercises: number; minutes: numb
 type MockExamSession = { seed: number; title: string; currentQuestion: number; answers: Record<string, string>; startedAt: number }
 type MockExamResult = { id: number; title: string; completedAt: number; score: number; total: number; durationSeconds: number }
 type PersonalNotebook = { id: string; name: string; wordIds: string[]; createdAt: number; updatedAt: number }
-type LearningPreferences = { autoPronounce: boolean; showPinyin: boolean; fontScale: 'default' | 'large'; speechRate: number }
+type LearningPreferences = { autoPronounce: boolean; showPinyin: boolean; fontScale: 'default' | 'large'; fontFamily: 'sans' | 'serif'; speechRate: number }
 type LearningState = {
   level: string
   deckLevel: DeckLevel
@@ -65,7 +69,7 @@ const hsk4CurriculumLength = hsk4VocabularyQuestionCount + Math.floor(hsk4Vocabu
 const defaultState: LearningState = {
   level: 'HSK 4', deckLevel: 4, theme: 'light', goal: 15, onboarded: false, reviews: {}, favorites: [], difficult: [],
   mistakes: {}, activity: {}, completedGrammar: [], completedExercises: [], exerciseCursor: 0, mockExam: null, mockExamHistory: [], typingAttempts: [],
-  notebooks: [], recentLookups: [], preferences: { autoPronounce: false, showPinyin: true, fontScale: 'default', speechRate: 0.82 },
+  notebooks: [], recentLookups: [], preferences: { autoPronounce: false, showPinyin: true, fontScale: 'default', fontFamily: 'sans', speechRate: 0.82 },
 }
 
 function accountStorageKey(userId: number) {
@@ -154,6 +158,7 @@ const settingsNav: { id: View; label: string; icon: string } = { id: 'settings',
 export default function App() {
   const [state, setState] = useState<LearningState>(defaultState)
   const [view, setView] = useState<View>('overview')
+  const [language, setLanguage] = useState<StudyLanguage>('zh')
   const [commandOpen, setCommandOpen] = useState(false)
   const [command, setCommand] = useState('')
   const [selectedWordId, setSelectedWordId] = useState<string | null>(null)
@@ -173,6 +178,7 @@ export default function App() {
       // Keep the account-specific local backup when the API is temporarily unavailable.
     }
     setState(accountState)
+    try { setLanguage(localStorage.getItem(`hanzi.study-language.user-${account.id}`) === 'ja' ? 'ja' : 'zh') } catch { setLanguage('zh') }
     setUser(account)
   }
 
@@ -181,11 +187,15 @@ export default function App() {
     localStorage.setItem(accountStorageKey(user.id), JSON.stringify(state))
   }, [state, user, checkingSession])
   useEffect(() => {
-    if (!user || checkingSession || (view === 'admin' && user.role !== 'admin')) return
+    if (!user || checkingSession) return
+    try { localStorage.setItem(`hanzi.study-language.user-${user.id}`, language) } catch { /* Language selection remains usable without storage. */ }
+  }, [language, user, checkingSession])
+  useEffect(() => {
+    if (!user || checkingSession || (language === 'zh' && view === 'admin' && user.role !== 'admin')) return
     fetch('/api/activity/page-view', {
-      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page: view }),
+      method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page: language === 'ja' ? 'japanese' : view }),
     }).catch(() => undefined)
-  }, [view, user, checkingSession])
+  }, [language, view, user, checkingSession])
   useEffect(() => {
     let current = true
     const restoreSession = async () => {
@@ -215,13 +225,13 @@ export default function App() {
   }, [state, user, checkingSession])
   useEffect(() => {
     const keydown = (event: globalThis.KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      if (language === 'zh' && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault(); setCommandOpen(true)
       }
     }
     window.addEventListener('keydown', keydown)
     return () => window.removeEventListener('keydown', keydown)
-  }, [])
+  }, [language])
 
   const update = (recipe: (previous: LearningState) => LearningState) => setState(recipe)
   const reviewedIds = Object.keys(state.reviews)
@@ -242,7 +252,12 @@ export default function App() {
     ? vocabulary.filter((word) => reviewQueue.wordIds.includes(word.id))
     : standardReviewWords
 
-  const setTheme = () => update((previous) => ({ ...previous, theme: previous.theme === 'light' ? 'dark' : 'light' }))
+  const appearance: Appearance = { theme: state.theme, fontFamily: state.preferences.fontFamily, fontScale: state.preferences.fontScale }
+  const updateAppearance = (change: Partial<Appearance>) => update((previous) => ({
+    ...previous,
+    theme: change.theme ?? previous.theme,
+    preferences: { ...previous.preferences, fontFamily: change.fontFamily ?? previous.preferences.fontFamily, fontScale: change.fontScale ?? previous.preferences.fontScale },
+  }))
   const addActivity = (kind: 'cards' | 'exercises', minutes = 1) => update((previous) => {
     const today = todayKey()
     const before = previous.activity[today] ?? { cards: 0, exercises: 0, minutes: 0 }
@@ -291,16 +306,20 @@ export default function App() {
     setUser(null)
     setState(defaultState)
     setView('overview')
+    setLanguage('zh')
   }
 
   if (checkingSession) return <div className="auth-loading">Đang kiểm tra phiên đăng nhập…</div>
   if (!user) return <AuthScreen onAuthenticated={hydrateAccount} />
+  const appearanceMenu = <AppearanceMenu appearance={appearance} onChange={updateAppearance} onLogout={logout} />
+  if (language === 'ja') return <JapaneseApp key={user.id} userId={user.id} onBack={() => setLanguage('zh')} appearance={appearance} appearanceMenu={appearanceMenu} />
 
   return (
-    <div className={`app ${state.theme === 'dark' ? 'dark' : ''} ${state.preferences.fontScale === 'large' ? 'font-large' : ''}`}>
-      <Sidebar state={state} view={view} setView={setView} setTheme={setTheme} openSearch={() => setCommandOpen(true)} user={user} />
+    <div className={`app font-${appearance.fontFamily} ${state.theme === 'dark' ? 'dark' : ''} ${state.preferences.fontScale === 'large' ? 'font-large' : ''}`}>
+      <Sidebar view={view} setView={setView} openSearch={() => setCommandOpen(true)} user={user} />
       <main className="main">
-        <Topbar due={due.length} openSearch={() => setCommandOpen(true)} user={user} deckLevel={state.deckLevel} setDeckLevel={setDeckLevel} logout={logout} />
+        <Topbar due={due.length} openSearch={() => setCommandOpen(true)} deckLevel={state.deckLevel} setDeckLevel={setDeckLevel} setLanguage={setLanguage} appearanceMenu={appearanceMenu} />
+        <MobileNavigation view={view} setView={setView} user={user} />
         {view === 'overview' && <Overview reviewed={deckWords.filter((word) => state.reviews[word.id]).length} mastered={deckWords.filter((word) => state.reviews[word.id]?.repetitions >= 3).length} due={due.length} activity={activity} state={state} deckLevel={state.deckLevel} deckTotal={deckWords.length} setView={setView} />}
         {view === 'vocabulary' && <VocabularyPage {...shared} selectedWordId={selectedWordId} onOpenWord={openWord} addWordToNotebook={addWordToNotebook} />}
         {view === 'grammar' && <GrammarPage state={state} update={update} />}
@@ -314,38 +333,34 @@ export default function App() {
         {view === 'settings' && <SettingsPage state={state} update={update} />}
         {view === 'admin' && user.role === 'admin' && <AdminActivityPage />}
       </main>
-      <MobileNavigation view={view} setView={setView} user={user} />
-      {!state.onboarded && <Onboarding state={state} update={update} />}
+      {!state.onboarded && <Onboarding state={state} update={update} onLearnJapanese={() => setLanguage('ja')} />}
       {commandOpen && <SearchDialog value={command} setValue={setCommand} close={() => setCommandOpen(false)} setView={setView} recentLookups={state.recentLookups} openWord={openWord} />}
     </div>
   )
 }
 
-function Sidebar({ state, view, setView, setTheme, openSearch, user }: { state: LearningState; view: View; setView: (view: View) => void; setTheme: () => void; openSearch: () => void; user: AuthUser }) {
+function Sidebar({ view, setView, openSearch, user }: { view: View; setView: (view: View) => void; openSearch: () => void; user: AuthUser }) {
   const visibleNav = [...nav, personalNav, ...(user.role === 'admin' ? [adminNav] : [])]
-  return <aside className="sidebar">
-    <button className="brand" onClick={() => setView('overview')} aria-label="Về tổng quan"><span>汉</span> HANZI</button>
+  return <aside className="sidebar hsk-sidebar">
+    <button className="brand hsk-brand" onClick={() => setView('overview')} aria-label="Về tổng quan"><span>汉</span><div><strong>HANZI</strong><small>Hành trình tiếng Trung</small></div></button>
+    <p className="hsk-side-label">KHÔNG GIAN HỌC TẬP</p>
     <button className="search-button side-search" onClick={openSearch}><span>⌕</span> Tìm kiếm <kbd>Ctrl K</kbd></button>
     <nav aria-label="Điều hướng chính">{visibleNav.map((item) => <button key={item.id} className={`nav-item ${view === item.id ? 'active' : ''}`} onClick={() => setView(item.id)}><i>{item.icon}</i>{item.label}</button>)}</nav>
     <div className="sidebar-footer">
       <button className={`nav-item ${view === 'settings' ? 'active' : ''}`} onClick={() => setView('settings')}><i>⚙</i>Cài đặt học</button>
       <button className={`nav-item ${view === 'notebook' ? 'active' : ''}`} onClick={() => setView('notebook')}><i>▣</i>Sổ tay lỗi sai</button>
-      <button className="theme-button" onClick={setTheme}><span>{state.theme === 'light' ? '◐' : '☼'}</span>{state.theme === 'light' ? 'Chế độ tối' : 'Chế độ sáng'}</button>
     </div>
   </aside>
 }
 
-function Topbar({ due, openSearch, user, deckLevel, setDeckLevel, logout }: { due: number; openSearch: () => void; user: AuthUser; deckLevel: DeckLevel; setDeckLevel: (level: DeckLevel) => void; logout: () => void }) {
+function Topbar({ due, openSearch, deckLevel, setDeckLevel, setLanguage, appearanceMenu }: { due: number; openSearch: () => void; deckLevel: DeckLevel; setDeckLevel: (level: DeckLevel) => void; setLanguage: (language: StudyLanguage) => void; appearanceMenu: React.ReactNode }) {
   return <header className="topbar">
     <button className="mobile-brand" aria-label="HANZI">汉</button>
     <button className="search-button top-search" onClick={openSearch}><span>⌕</span> Tìm từ, ngữ pháp… <kbd>Ctrl K</kbd></button>
     <div className="top-actions">
       <span className="review-count" aria-label={`${due} thẻ cần ôn`}>↻ <b>{due}</b></span>
-      <label className="level-select">Thẻ HSK {deckLevel}<select value={deckLevel} aria-label="Chọn bộ flashcard" onChange={(event) => setDeckLevel(Number(event.currentTarget.value) as DeckLevel)}>
-        {deckOptions.map((deck) => <option key={deck.level} value={deck.level}>{deck.label}</option>)}
-      </select></label>
-      <button className="account-button" onClick={logout} title={user.email} aria-label="Đăng xuất"><span className="avatar">{(user.name || user.email).slice(0, 1).toUpperCase()}</span><b>Đăng xuất</b></button>
     </div>
+    <StudyControls levelCaption="Bộ flashcard" levelLabel={`HSK ${deckLevel}`} levelAriaLabel="Chọn bộ flashcard HSK" levelValue={String(deckLevel)} levels={deckOptions.map((deck) => ({ value: String(deck.level), label: deck.label }))} onLevelChange={(value) => setDeckLevel(Number(value) as DeckLevel)} language="zh" onLanguageChange={setLanguage} appearanceMenu={appearanceMenu} />
   </header>
 }
 
@@ -373,13 +388,13 @@ function AuthScreen({ onAuthenticated }: { onAuthenticated: (user: AuthUser) => 
         const fallback = response.status === 401
           ? 'Email hoặc mật khẩu chưa đúng.'
           : response.status >= 500
-            ? 'Máy chủ đang gặp lỗi. Vui lòng thử lại sau ít phút.'
+            ? 'Không thể kết nối API hoặc API đang gặp lỗi. Hãy kiểm tra npm run dev:full và cấu hình DATABASE_URL.'
             : 'Máy chủ không trả về dữ liệu hợp lệ. Hãy thử tải lại trang.'
         throw new Error(data.error || fallback)
       }
       await onAuthenticated(data.user)
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Không thể kết nối máy chủ.')
+      setError(reason instanceof TypeError ? 'Không thể kết nối API. Hãy kiểm tra npm run dev:full và cấu hình DATABASE_URL.' : reason instanceof Error ? reason.message : 'Không thể kết nối máy chủ.')
     } finally { setSubmitting(false) }
   }
 
@@ -407,8 +422,8 @@ function Overview({ reviewed, mastered, due, activity, state, deckLevel, deckTot
   const newTarget = Math.min(availableNew, Math.max(0, state.goal - activity.cards))
   return <section className="page overview-page">
     <div className="welcome-row">
-      <div><p className="eyebrow">Flashcard HSK {deckLevel} · Giáo trình truyền thống</p><h1>Chào buổi sáng.</h1><p className="muted">Tiếp tục hành trình tiếng Trung của bạn, từng bước nhỏ.</p></div>
-      <button className="primary" onClick={() => setView('review')}>Tiếp tục học <span>→</span></button>
+      <div className="hsk-hero-copy"><p className="eyebrow">一起学中文 · Flashcard HSK {deckLevel}</p><h1>Hành trình tiếng Trung<br /><em>tiến từng bước mỗi ngày.</em></h1><p className="muted">Xây nền vững vàng, luyện tập mỗi ngày và tiến gần hơn đến mục tiêu HSK của bạn.</p><button className="primary" onClick={() => setView('review')}>Tiếp tục học</button></div>
+      <div className="hsk-hero-art" aria-hidden="true"><span className="hsk-hero-sun" /><span className="hsk-hero-character">汉</span><span className="hsk-hero-note">一步一步<br />tiến từng bước</span></div>
     </div>
     <div className="progress-banner">
       <div><span className="label">Tiến độ flashcard HSK {deckLevel} · HSK 2.0 / 2015</span><strong>{reviewed} / {deckTotal} từ đã học</strong><p>Bạn có thể đổi bộ HSK 1–4 ở thanh trên hoặc trong màn ôn tập.</p></div>
@@ -960,7 +975,7 @@ function PersonalNotebooksPage({ state, update, openWord, startReview }: { state
 function SettingsPage({ state, update }: { state: LearningState; update: (recipe: (state: LearningState) => LearningState) => void }) {
   const preferences = state.preferences
   const setPreferences = (change: Partial<LearningPreferences>) => update((previous) => ({ ...previous, preferences: { ...previous.preferences, ...change } }))
-  return <section className="page settings-page"><div className="page-heading"><div><p className="eyebrow">Không gian học</p><h1>Điều chỉnh để học lâu hơn, không mệt hơn.</h1><p className="muted">Mọi thiết lập dưới đây lưu cùng tiến độ V1 của tài khoản này.</p></div></div><div className="settings-grid"><section className="settings-card"><div><p className="eyebrow">Phát âm</p><h2>Nghe theo cách bạn muốn</h2></div><label className="switch-row"><span>Tự phát âm khi mở từ</span><input type="checkbox" checked={preferences.autoPronounce} onChange={(event) => setPreferences({ autoPronounce: event.currentTarget.checked })} /></label><label>Tốc độ đọc<select value={preferences.speechRate} onChange={(event) => setPreferences({ speechRate: Number(event.currentTarget.value) })}><option value={0.7}>Chậm · 0.7×</option><option value={0.82}>Vừa · 0.82×</option><option value={1}>Tự nhiên · 1×</option></select></label><p className="settings-note">Dùng giọng có sẵn của trình duyệt; không giả lập giọng bản ngữ khi thiết bị không cung cấp.</p></section><section className="settings-card"><div><p className="eyebrow">Hiển thị</p><h2>Tập trung vào điều bạn cần nhớ</h2></div><label className="switch-row"><span>Hiện pinyin trong gợi ý từ liên quan</span><input type="checkbox" checked={preferences.showPinyin} onChange={(event) => setPreferences({ showPinyin: event.currentTarget.checked })} /></label><label>Cỡ chữ<select value={preferences.fontScale} onChange={(event) => setPreferences({ fontScale: event.currentTarget.value as LearningPreferences['fontScale'] })}><option value="default">Tiêu chuẩn</option><option value="large">Lớn hơn</option></select></label><p className="settings-note">Chế độ tối vẫn có ở thanh bên để đổi nhanh trong lúc học.</p></section><section className="settings-card"><div><p className="eyebrow">Nhịp học</p><h2>Mục tiêu từ mới mỗi ngày</h2></div><div className="goal-options settings-goals">{[10, 15, 20].map((goal) => <button key={goal} className={state.goal === goal ? 'selected' : ''} onClick={() => update((previous) => ({ ...previous, goal }))}>{goal} từ</button>)}</div><p className="settings-note">Kế hoạch hôm nay dùng mục tiêu này và dữ liệu ôn thực tế, không tạo streak hay thời lượng giả.</p></section><section className="settings-card settings-capability"><div><p className="eyebrow">Capability của trình duyệt</p><h2>Viết và đọc</h2></div><p>Bảng viết tự do luôn hoạt động. Luyện đọc chỉ dùng transcript khi trình duyệt hỗ trợ Speech Recognition và bạn chủ động cấp quyền microphone; hiện không có chấm phát âm tự động.</p></section></div></section>
+  return <section className="page settings-page"><div className="page-heading"><div><p className="eyebrow">Không gian học</p><h1>Điều chỉnh để học lâu hơn, không mệt hơn.</h1><p className="muted">Mọi thiết lập dưới đây lưu cùng tiến độ V1 của tài khoản này.</p></div></div><div className="settings-grid"><section className="settings-card"><div><p className="eyebrow">Phát âm</p><h2>Nghe theo cách bạn muốn</h2></div><label className="switch-row"><span>Tự phát âm khi mở từ</span><input type="checkbox" checked={preferences.autoPronounce} onChange={(event) => setPreferences({ autoPronounce: event.currentTarget.checked })} /></label><label>Tốc độ đọc<select value={preferences.speechRate} onChange={(event) => setPreferences({ speechRate: Number(event.currentTarget.value) })}><option value={0.7}>Chậm · 0.7×</option><option value={0.82}>Vừa · 0.82×</option><option value={1}>Tự nhiên · 1×</option></select></label><p className="settings-note">Dùng giọng có sẵn của trình duyệt; không giả lập giọng bản ngữ khi thiết bị không cung cấp.</p></section><section className="settings-card"><div><p className="eyebrow">Hiển thị</p><h2>Tập trung vào điều bạn cần nhớ</h2></div><label className="switch-row"><span>Hiện pinyin trong gợi ý từ liên quan</span><input type="checkbox" checked={preferences.showPinyin} onChange={(event) => setPreferences({ showPinyin: event.currentTarget.checked })} /></label><label>Cỡ chữ<select value={preferences.fontScale} onChange={(event) => setPreferences({ fontScale: event.currentTarget.value as LearningPreferences['fontScale'] })}><option value="default">Tiêu chuẩn</option><option value="large">Lớn hơn</option></select></label><p className="settings-note">Đổi giao diện và kiểu chữ trong menu cài đặt ở góc trên bên phải.</p></section><section className="settings-card"><div><p className="eyebrow">Nhịp học</p><h2>Mục tiêu từ mới mỗi ngày</h2></div><div className="goal-options settings-goals">{[10, 15, 20].map((goal) => <button key={goal} className={state.goal === goal ? 'selected' : ''} onClick={() => update((previous) => ({ ...previous, goal }))}>{goal} từ</button>)}</div><p className="settings-note">Kế hoạch hôm nay dùng mục tiêu này và dữ liệu ôn thực tế, không tạo streak hay thời lượng giả.</p></section><section className="settings-card settings-capability"><div><p className="eyebrow">Capability của trình duyệt</p><h2>Viết và đọc</h2></div><p>Bảng viết tự do luôn hoạt động. Luyện đọc chỉ dùng transcript khi trình duyệt hỗ trợ Speech Recognition và bạn chủ động cấp quyền microphone; hiện không có chấm phát âm tự động.</p></section></div></section>
 }
 
 function Notebook({ state, setView }: { state: LearningState; setView: (view: View) => void }) {
@@ -968,7 +983,7 @@ function Notebook({ state, setView }: { state: LearningState; setView: (view: Vi
   return <section className="page"><div className="page-heading"><div><p className="eyebrow">Ôn theo điểm yếu</p><h1>Sổ tay lỗi sai</h1><p className="muted">Những câu trả lời chưa đúng được lưu tự động để bạn quay lại đúng lúc.</p></div></div>{entries.length ? <div className="mistake-list">{entries.map((mistake) => { const exercise = exercises.find((item) => item.id === mistake.exerciseId); const prompt = exercise?.prompt ?? mistake.prompt ?? 'Câu hỏi từ vựng HSK 4'; const tags = exercise?.tags ?? mistake.tags ?? ['HSK 4']; const correctAnswer = exercise?.answer ?? mistake.correctAnswer; const explanation = exercise?.explanation ?? mistake.explanation ?? 'Hãy quay lại bài tập để luyện lại từ này trong các lượt tiếp theo.'; return <article key={mistake.exerciseId}><span className="mistake-number">{mistake.count}×</span><div><p className="eyebrow">{tags.join(' · ')}</p><h3>{prompt}</h3><p>Bạn chọn: <b>{mistake.answer}</b></p>{correctAnswer && <p>Đáp án: <b>{Array.isArray(correctAnswer) ? correctAnswer.join(' ') : correctAnswer}</b></p>}<small>{explanation}</small></div><button className="secondary" onClick={() => setView('exercises')}>Làm lại</button></article>})}</div> : <div className="empty-state large"><span>✓</span><h2>Chưa có lỗi nào cần xem lại</h2><p>Sau khi làm bài, các câu sai sẽ xuất hiện ở đây cùng lời giải thích.</p><button className="primary" onClick={() => setView('exercises')}>Làm bài tập</button></div>}</section>
 }
 
-function Onboarding({ state, update }: { state: LearningState; update: (recipe: (state: LearningState) => LearningState) => void }) { const [goal, setGoal] = useState(state.goal); return <div className="modal-layer"><section className="onboarding"><span className="onboarding-mark">汉</span><p className="eyebrow">Chào mừng đến với HANZI</p><h1>Học tiếng Trung, có nhịp điệu.</h1><p>Chúng ta bắt đầu với một kế hoạch nhỏ, vừa sức cho mỗi ngày.</p><label>Trình độ hiện tại<select value="HSK 4" disabled><option>HSK 4 — Có nội dung</option></select></label><fieldset><legend>Mục tiêu từ mới mỗi ngày</legend><div className="goal-options">{[10, 15, 20].map((number) => <button className={goal === number ? 'selected' : ''} onClick={() => setGoal(number)} key={number}>{number} từ</button>)}</div></fieldset><button className="primary wide" onClick={() => update((previous) => ({ ...previous, goal, onboarded: true }))}>Bắt đầu học <span>→</span></button><small>Bạn luôn có thể thay đổi nhịp học sau này.</small></section></div> }
+function Onboarding({ state, update, onLearnJapanese }: { state: LearningState; update: (recipe: (state: LearningState) => LearningState) => void; onLearnJapanese: () => void }) { const [goal, setGoal] = useState(state.goal); return <div className="modal-layer"><section className="onboarding"><span className="onboarding-mark">汉</span><p className="eyebrow">Chào mừng đến với HANZI</p><h1>Học tiếng Trung, có nhịp điệu.</h1><p>Chúng ta bắt đầu với một kế hoạch nhỏ, vừa sức cho mỗi ngày.</p><label>Trình độ hiện tại<select value="HSK 4" disabled><option>HSK 4 — Có nội dung</option></select></label><fieldset><legend>Mục tiêu từ mới mỗi ngày</legend><div className="goal-options">{[10, 15, 20].map((number) => <button className={goal === number ? 'selected' : ''} onClick={() => setGoal(number)} key={number}>{number} từ</button>)}</div></fieldset><button className="primary wide" onClick={() => update((previous) => ({ ...previous, goal, onboarded: true }))}>Bắt đầu học <span>→</span></button><button className="text-button wide" onClick={onLearnJapanese}>Chọn học tiếng Nhật</button><small>Bạn luôn có thể thay đổi nhịp học sau này.</small></section></div> }
 
 function SearchDialog({ value, setValue, close, setView, recentLookups, openWord }: { value: string; setValue: (value: string) => void; close: () => void; setView: (view: View) => void; recentLookups: string[]; openWord: (wordId: string) => void }) {
   const matching = vocabulary.filter((word) => normalized(`${word.hanzi} ${word.pinyin} ${word.meaning} ${word.topic}`).includes(normalized(value))).slice(0, 7)

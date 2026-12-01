@@ -1,0 +1,54 @@
+/* Match the Japanese learning space while keeping every HSK destination available. */
+.app .hsk-sidebar {
+  display: flex;
+  width: 230px;
+  inset: 0 auto 0 0;
+  height: 100dvh;
+  padding: 30px 18px 20px;
+  border: 0;
+  border-right: 1px solid #e6ebe6;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: none;
+  backdrop-filter: none;
+  overflow: hidden;
+}
+.app .hsk-brand { display: flex; align-items: center; gap: 11px; padding: 0 6px; letter-spacing: normal; }
+.app .hsk-brand > span { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 42px; border-radius: 13px; background: #32725a; box-shadow: none; color: #fff; font-family: serif; font-size: 25px; }
+.hsk-brand strong, .hsk-brand small { display: block; }
+.hsk-brand strong { font-size: 14px; letter-spacing: .13em; }
+.hsk-brand small { margin-top: 4px; color: #78877e; font-size: 11px; font-weight: 400; letter-spacing: normal; }
+.hsk-side-label { margin: 38px 12px 14px; color: #77877d; font-size: 11px; font-weight: 800; letter-spacing: normal; }
+.app .hsk-sidebar .side-search { flex: 0 0 40px; height: 40px; margin: 0 0 14px; border-radius: 9px; background: #fff; }
+.app .hsk-sidebar nav { display: grid; gap: 5px; overflow-y: auto; overscroll-behavior: contain; align-content: start; min-height: 0; padding-right: 2px; }
+.app .hsk-sidebar .nav-item { min-height: 43px; height: auto; padding: 11px 12px; border-radius: 9px; color: #66786d; font-weight: 650; }
+.app .hsk-sidebar .nav-item i { width: 21px; flex: 0 0 21px; font-size: 19px; }
+.app .hsk-sidebar .nav-item:hover { background: #f2f6ef; color: #2f7358; }
+.app .hsk-sidebar .nav-item.active { background: #eaf3ec; color: #2f7358; box-shadow: none; }
+.app .hsk-sidebar .sidebar-footer { flex: 0 0 auto; margin-top: auto; padding-top: 12px; border-color: #e6ebe6; }
+.app.dark .hsk-sidebar { background: #192820; border-color: #3b5145; }
+.app.dark .hsk-brand { color: #edf5ef; }
+.app.dark .hsk-brand small, .app.dark .hsk-side-label, .app.dark .hsk-sidebar .nav-item { color: #bacbbf; }
+.app.dark .hsk-sidebar .side-search { background: #25392e; border-color: #526c5b; color: #bacbbf; }
+.app.dark .hsk-sidebar .nav-item:hover { background: #253b2e; color: #f0faf3; }
+.app.dark .hsk-sidebar .nav-item.active { background: #2d4c3a; color: #c5ecd1; }
+.app.dark .hsk-sidebar .sidebar-footer { border-color: #3b5145; }
+@media (max-width: 900px) and (min-width: 651px) { .app .hsk-sidebar { width: 190px; padding-inline: 12px; } }
+@media (min-width: 651px) { .app .mobile-nav { display: none; } }
+@media (max-width: 650px) {
+  body { padding-bottom: 0; }
+  .app .hsk-sidebar { display: none; }
+  .app .mobile-nav { position: static; inset: auto; z-index: auto; display: flex; grid-template-columns: none; gap: 5px; height: auto; margin: 0; padding: 9px 12px; overflow-x: auto; overscroll-behavior-x: contain; border: 0; border-bottom: 1px solid #e6ebe6; border-radius: 0; background: #fff; box-shadow: none; }
+  .app .mobile-nav button { display: block; flex: 0 0 auto; padding: 9px; border: 0; border-radius: 8px; background: transparent; color: #63766b; font-size: 13px; white-space: nowrap; }
+  .app .mobile-nav button i { display: none; }
+  .app .mobile-nav button.active { background: #ebf4ed; color: #347455; font-weight: 700; }
+  .app.dark .mobile-nav { background: #192820; border-color: #3b5145; }
+  .app.dark .mobile-nav button { color: #bacbbf; }
+  .app.dark .mobile-nav button.active { background: #2d4c3a; color: #c5ecd1; }
+  .app .mobile-more-layer { padding: 14px 10px; }
+  .app .mobile-more-sheet { max-height: calc(100dvh - 28px); overflow-y: auto; }
+}
+
+/* Hide internal scrollbar chrome while keeping the regions scrollable. */
+.app *, .jp-app * { scrollbar-width: none; -ms-overflow-style: none; }
+.app *::-webkit-scrollbar, .jp-app *::-webkit-scrollbar { display: none; width: 0; height: 0; }

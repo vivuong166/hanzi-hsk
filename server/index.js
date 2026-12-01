@@ -182,7 +182,7 @@ app.get('/api/auth/me', requireUser, (req, res) => res.json({ user: req.user }))
 
 app.post('/api/activity/page-view', requireUser, async (req, res) => {
   const page = typeof req.body?.page === 'string' ? req.body.page.trim().slice(0, 40) : ''
-  const allowedPages = new Set(['overview', 'vocabulary', 'grammar', 'exercises', 'review', 'typing', 'exam', 'analytics', 'notebook', 'notebooks', 'settings', 'admin'])
+  const allowedPages = new Set(['overview', 'vocabulary', 'grammar', 'exercises', 'review', 'typing', 'exam', 'analytics', 'notebook', 'notebooks', 'settings', 'admin', 'japanese'])
   if (!allowedPages.has(page)) return res.status(400).json({ error: 'Trang hoạt động không hợp lệ.' })
   await recordActivity(req, req.user.id, 'page_view', { page })
   res.status(204).end()

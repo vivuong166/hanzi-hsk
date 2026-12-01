@@ -1,0 +1,137 @@
+/* HSK uses the same surfaces, spacing and typography as the JLPT learning space. */
+.app {
+  --bg: #f7f8f4;
+  --surface: #fff;
+  --surface-soft: #f2f6ef;
+  --text: #202e2a;
+  --muted: #65776c;
+  --border: #e6ebe6;
+  --accent: #326f58;
+  --accent-hover: #245a45;
+  --accent-soft: #eaf3ec;
+  --danger: #ad554b;
+  --warning: #99702e;
+  background: var(--bg);
+}
+.app.dark {
+  --bg: #111d18;
+  --surface: #1c2d23;
+  --surface-soft: #263a2e;
+  --text: #edf5ef;
+  --muted: #b6c8bb;
+  --border: #3b5145;
+  --accent: #8bc7a5;
+  --accent-hover: #b5dfc3;
+  --accent-soft: #294b38;
+  --danger: #eeada0;
+  --warning: #e2bf83;
+  background: var(--bg);
+  color-scheme: dark;
+}
+.app .main { width: calc(100% - 230px); margin-left: 230px; padding: 20px 20px 20px 0; }
+.app .page { max-width: 1330px; padding: 35px 5% 54px; }
+.app .page h1, .app .welcome-row h1 { font-family: var(--ui-font); font-size: clamp(30px, 3vw, 42px); font-weight: 600; letter-spacing: normal; line-height: 1.2; }
+.app .page h2, .app .page h3, .app .page h4 { letter-spacing: normal; }
+.app .eyebrow { color: #518267; font-size: 12px; letter-spacing: normal; }
+.app.dark .eyebrow { color: #a9d7b7; }
+.app .muted { color: var(--muted); font-size: 14px; line-height: 1.65; }
+.app .page-heading { margin: 8px 0 30px; }
+.app .primary { border: 1px solid #326f58; border-radius: 8px; background: #326f58; color: #fff; box-shadow: none; padding: 12px 18px; }
+.app .primary:hover:not(:disabled) { background: #245a45; border-color: #245a45; transform: none; }
+.app.dark .primary { background: #397c59; border-color: #4d9670; color: #fff; }
+.app.dark .primary:hover:not(:disabled) { background: #478f68; }
+.app .secondary { border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--text); box-shadow: none; }
+.app .secondary:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+.app .text-button { color: var(--accent); }
+.app .coverage, .app .date-pill, .app .pos-pill { border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 12px; }
+
+/* The overview opens with the same calm green introduction used in JLPT. */
+.app .welcome-row { position: relative; overflow: hidden; align-items: center; min-height: 290px; gap: 30px; padding: 43px 48px; border-radius: 18px; background: #e6f0e6; }
+.app .hsk-hero-copy { position: relative; z-index: 1; max-width: 570px; }
+.app .welcome-row h1 { font-size: clamp(32px, 3vw, 46px); font-weight: 500; line-height: 1.16; }
+.app .welcome-row h1 em { color: #4b886c; font-style: normal; }
+.app .welcome-row .muted { max-width: 450px; margin: 16px 0 23px; }
+.app .hsk-hero-art { position: absolute; right: 5%; top: 0; width: 30%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.app .hsk-hero-sun { position: absolute; width: 185px; height: 185px; border-radius: 50%; background: #e8c3ad; opacity: .7; }
+.app .hsk-hero-character { position: relative; color: #517d65; font-family: 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 166px; line-height: 1; opacity: .75; }
+.app .hsk-hero-note { position: absolute; right: 2px; bottom: 39px; color: #668a72; font-size: 12px; line-height: 1.8; }
+.app.dark .welcome-row { background: #263d2f; }
+.app.dark .welcome-row h1 em { color: #a6d9b7; }
+.app.dark .hsk-hero-sun { background: #98694f; opacity: .55; }
+.app.dark .hsk-hero-character { color: #a4d2af; }
+.app.dark .hsk-hero-note { color: #c0d2c4; }
+.app .progress-banner { margin-top: 16px; padding: 23px; border: 1px solid var(--border); border-radius: 13px; background: var(--surface); box-shadow: none; }
+.app.dark .progress-banner { background: var(--surface); border-color: var(--border); }
+.app .round-progress { width: 74px; height: 74px; min-width: 74px; box-shadow: none; }
+.app .round-progress span { width: 59px; height: 59px; background: var(--surface); }
+.app .section-block { margin-top: 40px; }
+.app .plan-grid, .app .overview-lower { gap: 14px; }
+.app .plan-card, .app .daily-card, .app .next-card, .app .chart-card,
+.app .library-layout, .app .grammar-layout, .app .exercise-shell,
+.app .exam-intro, .app .typing-setup, .app .typing-summary, .app .typing-card,
+.app .session-summary, .app .settings-card, .app .notebook-create, .app .notebooks-layout {
+  border: 1px solid var(--border); border-radius: 13px; background: var(--surface); box-shadow: none;
+}
+.app .plan-card { min-height: 155px; padding: 19px; }
+.app .plan-card:hover { border-color: var(--accent); box-shadow: 0 9px 22px rgba(30, 45, 36, .07); }
+.app .plan-card i { width: 34px; height: 34px; border-radius: 9px; }
+.app .plan-card strong { font-size: 24px; letter-spacing: normal; }
+.app .plan-card span, .app .stat span { color: var(--muted); font-size: 13px; }
+.app .daily-card, .app .next-card, .app .chart-card { padding: 23px; }
+.app .stat-row, .app .analytics-stats, .app .summary-grid { border-color: var(--border); border-radius: 13px; box-shadow: none; }
+.app .stat { background: var(--surface); }
+.app .stat strong { color: var(--text); }
+.app .progress-track, .app .review-progress, .app .exercise-progress { background: var(--surface-soft); }
+.app .progress-track i, .app .review-progress i, .app .exercise-progress i { background: #6ca98a; }
+
+/* Shared study surfaces: preserve their layout and interactive states. */
+.app .library-layout, .app .grammar-layout { border-radius: 13px; }
+.app .field-with-icon, .app .notebook-create input, .app .notebook-select select,
+.app .settings-card select, .app .typing-card input, .app .exam-writing-input {
+  border-color: var(--border); border-radius: 10px; color: var(--text); background-color: var(--surface);
+}
+.app .word-list-panel, .app .grammar-list, .app .word-row, .app .lesson-example { border-color: var(--border); }
+.app .word-row { border-radius: 9px; }
+.app .word-row:hover, .app .word-row.selected, .app .grammar-list button:hover, .app .grammar-list button.selected { background: var(--accent-soft); }
+.app .word-row.selected { box-shadow: inset 3px 0 var(--accent); }
+.app .word-tool, .app .catalogue-note, .app .example, .app .lesson pre { border-radius: 10px; background: var(--surface-soft); color: var(--text); }
+.app .filter-chips button, .app .deck-picker button, .app .detail-actions button { border-color: var(--border); border-radius: 9px; }
+.app .filter-chips button.selected, .app .deck-picker button.selected, .app .detail-actions button.saved { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.app .answer-options button, .app .rating, .app .exam-set-grid button { border-color: var(--border); border-radius: 9px; background: var(--surface); color: var(--text); }
+.app .answer-options button:hover:not(:disabled), .app .answer-options button.chosen, .app .rating:hover { border-color: var(--accent); background: var(--accent-soft); }
+.app .flashcard, .app .card-face { min-height: 390px; }
+.app .card-face { border: 1px solid var(--border); border-radius: 18px; background: var(--surface); color: var(--text); box-shadow: 0 15px 40px rgba(36, 75, 48, .08); }
+.app.dark .card-face { background: var(--surface); }
+.app .rating { min-height: 68px; }
+.app .sentence-builder, .app .settings-capability { border-color: var(--border); border-radius: 13px; background: var(--surface-soft); }
+.app .feedback.correct { color: var(--accent); background: var(--accent-soft); }
+.app.dark .feedback.incorrect { color: #ffe8e2; background: #57342f; }
+.app.dark .mistake-box { background: #3d3426; border-color: #745e3d; }
+.app.dark .plan-card.green i { background: #294d38; color: #b7e4c5; }
+.app.dark .plan-card.orange i { background: #55382b; color: #f1c5a9; }
+.app.dark .plan-card.purple i { background: #443752; color: #dec8ef; }
+.app.dark .plan-card.blue i { background: #293f4a; color: #b7dbe9; }
+
+@media (min-width: 651px) and (max-width: 900px) {
+  .app .main { width: calc(100% - 190px); margin-left: 190px; padding: 20px 20px 20px 0; }
+  .app .hsk-hero-art { opacity: .45; }
+  .app .hsk-hero-copy { max-width: 75%; }
+}
+@media (max-width: 760px) {
+  .app .page { padding: 22px 16px 45px; }
+  .app .welcome-row { min-height: 275px; align-items: center; padding: 28px 23px; }
+  .app .welcome-row .primary { width: auto; }
+  .app .hsk-hero-copy { max-width: 100%; }
+  .app .hsk-hero-art { right: -5%; width: 50%; opacity: .13; }
+  .app .progress-banner { padding: 20px; }
+  .app .section-block { margin-top: 30px; }
+  .app .plan-grid, .app .overview-lower { gap: 9px; }
+  .app .plan-card { min-height: 135px; padding: 15px; }
+  .app .daily-card, .app .next-card, .app .chart-card { padding: 20px; }
+  .app .library-layout, .app .grammar-layout, .app .notebooks-layout { border: 0; background: transparent; }
+  .app .word-detail, .app .lesson, .app .notebook-detail { border: 1px solid var(--border); border-radius: 13px; background: var(--surface); }
+  .app .flashcard, .app .card-face { min-height: 320px; }
+}
+@media (max-width: 650px) {
+  .app .main { width: 100%; margin-left: 0; padding: 0; }
+}

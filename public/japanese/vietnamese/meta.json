@@ -1,0 +1,29 @@
+{
+  "source": "https://github.com/bunchaway/tu-dien-nhat-viet",
+  "source_file": "final.csv",
+  "source_sha256": "8b25e5e841c47c61bd77c8c6dc959ac325330a484500387677cec04a34d2377c",
+  "license": "CC BY-SA 4.0",
+  "counts": {
+    "N1": {
+      "matched": 2946,
+      "total": 3070
+    },
+    "N2": {
+      "matched": 1624,
+      "total": 1778
+    },
+    "N3": {
+      "matched": 1525,
+      "total": 1659
+    },
+    "N4": {
+      "matched": 540,
+      "total": 630
+    },
+    "N5": {
+      "matched": 553,
+      "total": 674
+    }
+  },
+  "matching": "Exact spelling; OpenJLPT spellings with multiple readings and duplicate source keys excluded. Source has no reading or sense IDs."
+}

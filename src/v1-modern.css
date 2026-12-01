@@ -740,3 +740,14 @@ body {
   .mobile-more-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 18px 0; }
   .mobile-more-grid button { min-height: 70px; padding: 10px; border: 1px solid var(--border); border-radius: 13px; color: var(--text); background: var(--surface); display: flex; flex-direction: column; align-items: start; justify-content: center; gap: 5px; text-align: left; }.mobile-more-grid button.active { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }.mobile-more-grid i { font-size: 18px; font-style: normal; }.mobile-more-grid span { font-size: 12px; font-weight: 700; }
 }
+/* Language is a global choice, kept visible even on narrow screens. */
+.study-language { position: relative; display: flex; flex-direction: column; gap: 2px; margin-left: 18px; color: var(--muted); font-size: 11px; font-weight: 600; white-space: nowrap; }
+.study-language select { appearance: none; min-width: 132px; border: 1px solid var(--border); border-radius: 9px; padding: 8px 30px 8px 11px; color: var(--text); background: var(--surface); font-size: 13px; font-weight: 700; cursor: pointer; }
+.study-language::after { content: ''; position: absolute; right: 12px; bottom: 14px; width: 6px; height: 6px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: rotate(45deg); pointer-events: none; }
+@media (max-width: 760px) { .top-search { min-width: 38px; } .study-language { margin-left: 8px; } .study-language > span { display: none; } .study-language select { min-width: 116px; padding: 8px 25px 8px 9px; font-size: 12px; } .study-language::after { bottom: 14px; right: 10px; } .top-actions .account-button b { display: none; } }
+
+/* Use complete Vietnamese glyphs first and retain CJK fallbacks without web fonts. */
+:root, .font-sans { --ui-font: "Segoe UI", Arial, "Noto Sans", "Yu Gothic", "Microsoft YaHei", sans-serif; }
+.font-serif { --ui-font: "Times New Roman", "Noto Serif", "Yu Mincho", "SimSun", serif; }
+.app, .auth-page, .auth-loading { font-family: var(--ui-font); }
+.app h1, .app h2, .app h3, .app h4, .auth-page h1 { letter-spacing: normal; }

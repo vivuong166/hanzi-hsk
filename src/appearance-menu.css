@@ -1,0 +1,18 @@
+.appearance-menu { --menu-bg: #fff; --menu-text: #21342a; --menu-muted: #63766b; --menu-border: #d7e2d9; --menu-selected: #e5f1e9; --menu-accent: #2c7656; position: relative; flex: 0 0 auto; color: var(--menu-text); font-family: var(--ui-font, system-ui, sans-serif); letter-spacing: normal; }
+.appearance-menu.appearance-dark { --menu-bg: #202e27; --menu-text: #eff6f1; --menu-muted: #b6c7bc; --menu-border: #405348; --menu-selected: #294b39; --menu-accent: #a0dbb8; }
+.appearance-trigger { width: 42px; height: 42px; display: grid; place-items: center; border: 1px solid var(--menu-border); border-radius: 10px; background: var(--menu-bg); color: var(--menu-text); cursor: pointer; font-size: 20px; line-height: 1; }
+.appearance-trigger:hover, .appearance-close:hover { color: var(--menu-accent); }
+.appearance-panel { position: absolute; right: 0; top: calc(100% + 10px); z-index: 30; width: min(310px, calc(100vw - 24px)); max-height: calc(100vh - 80px); overflow-y: auto; padding: 20px; border: 1px solid var(--menu-border); border-radius: 15px; color: var(--menu-text); background: var(--menu-bg); box-shadow: 0 16px 45px #132b1c35; font-size: 14px; font-weight: 400; text-align: left; }
+.appearance-heading { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+.appearance-heading strong { font-size: 19px; }.appearance-heading p { margin: 4px 0 0; color: var(--menu-muted); font-size: 13px; }
+.appearance-close { border: 0; background: transparent; color: var(--menu-muted); font-size: 25px; line-height: 1; cursor: pointer; }
+.appearance-panel fieldset { padding: 0; margin: 20px 0 0; border: 0; }.appearance-panel legend { margin-bottom: 8px; color: var(--menu-text); font-size: 14px; font-weight: 700; }
+.appearance-options { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }.appearance-options button, .appearance-logout { min-height: 40px; padding: 8px; border: 1px solid var(--menu-border); border-radius: 8px; color: var(--menu-text); background: var(--menu-bg); cursor: pointer; font: inherit; }
+.appearance-options button[aria-pressed="true"] { background: var(--menu-selected); border-color: var(--menu-accent); color: var(--menu-accent); font-weight: 700; }.appearance-logout { width: 100%; margin-top: 20px; }
+.appearance-menu button:focus-visible { outline: 3px solid var(--menu-accent); outline-offset: 2px; }
+.topbar > .appearance-menu { margin-left: 10px; }
+/* Most learning content has explicit pixel sizes, so scale its reading text directly. */
+.app.font-large .page p, .app.font-large .page li, .app.font-large .page label, .app.font-large .page input, .app.font-large .page select, .app.font-large .page button { font-size: max(1em, 16px); line-height: 1.65; }
+.jp-app.font-large .jp-content p, .jp-app.font-large .jp-content small, .jp-app.font-large .jp-content input, .jp-app.font-large .jp-content button, .jp-app.font-large .jp-content .jp-reading, .jp-app.font-large .jp-content .jp-word-main span, .jp-app.font-large .jp-content .jp-word-detail, .jp-app.font-large .jp-content .jp-example span { font-size: max(1em, 16px); line-height: 1.65; }
+@media (max-width: 760px) { .appearance-trigger { width: 38px; height: 38px; }.appearance-panel { position: fixed; top: 64px; right: 12px; } }
+@media (max-width: 480px) { .topbar .top-actions { display: none; } .topbar > .appearance-menu { margin-left: 8px; } }

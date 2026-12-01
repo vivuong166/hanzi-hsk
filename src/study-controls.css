@@ -1,0 +1,44 @@
+.study-controls {
+  --control-bg: #fff;
+  --control-ink: #263c30;
+  --control-muted: #65796d;
+  --control-border: #d7e2d9;
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  margin-left: auto;
+  flex: 0 0 auto;
+  color: var(--control-ink);
+  font-family: var(--ui-font, system-ui, sans-serif);
+  letter-spacing: normal;
+}
+.dark .study-controls { --control-bg: #202e27; --control-ink: #eff6f1; --control-muted: #b6c7bc; --control-border: #405348; }
+.study-control { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; color: var(--control-muted); font-size: 12px; font-weight: 600; line-height: 1.1; }
+.study-control-display { display: flex; align-items: center; height: 42px; padding: 0 30px 0 11px; border: 1px solid var(--control-border); border-radius: 10px; background: var(--control-bg); color: var(--control-ink); white-space: nowrap; font-size: 14px; font-weight: 700; }
+.study-control-level .study-control-display { min-width: 96px; }
+.study-control-language .study-control-display { min-width: 132px; }
+.study-control::after { content: ''; position: absolute; right: 13px; bottom: 18px; width: 6px; height: 6px; border-right: 1.5px solid var(--control-muted); border-bottom: 1.5px solid var(--control-muted); transform: rotate(45deg); pointer-events: none; }
+.study-control select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.study-control:focus-within .study-control-display { outline: 3px solid #6aa784; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .study-controls { gap: 6px; align-items: center; }
+  .study-control-caption { display: none; }
+  .study-control-display { height: 38px; padding: 0 23px 0 8px; font-size: 12px; }
+  .study-control-level .study-control-display { min-width: 72px; }
+  .study-control-language .study-control-display { min-width: 104px; }
+  .study-control::after { right: 10px; bottom: 16px; }
+}
+
+/* The two learning spaces share the same top edge and right inset. */
+.jp-app .jp-topbar { position: sticky; top: 0; z-index: 3; height: 74px; margin: 20px 20px 0 0; padding: 0 26px; border: 1px solid var(--jp-border); border-radius: 22px; box-shadow: 0 10px 36px rgba(37, 56, 43, .05); backdrop-filter: blur(18px); }
+.topbar .top-actions { margin-left: auto; }
+.topbar .study-controls { margin-left: 16px; }
+@media (max-width: 760px) {
+  .jp-app .jp-topbar { height: 64px; margin: 10px 11px 0; padding: 0 14px; border-radius: 18px; }
+  .topbar .study-controls { margin-left: auto; }
+}
+@media (max-width: 600px) {
+  .topbar .mobile-brand { display: none; }
+  .topbar .top-search { flex: 0 0 34px; width: 34px; min-width: 34px; margin: 0 6px 0 0; padding: 0; justify-content: center; }
+  .jp-app .jp-breadcrumb { display: none; }
+}
